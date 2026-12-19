@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Idle Dyson Swarm: Skill Guide</title>
+<style>
+:root{--bg:#0b0e17;--panel:#131826;--panel2:#1a2133;--line:#2a3350;--text:#e6e9f2;--dim:#9aa3bd;--acc:#ffb347;--bad:#ff5d6c;--good:#5ee0a0}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+a{color:var(--acc)}
+header{padding:18px 20px 0;background:linear-gradient(180deg,#151b2e,var(--bg))}
+header h1{margin:0;font-size:22px;letter-spacing:.3px}
+header h1 span{color:var(--acc)}
+header p{margin:4px 0 12px;color:var(--dim);font-size:13px}
+nav{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;color:var(--dim);padding:10px 14px;font:inherit;cursor:pointer;border-bottom:2px solid transparent}
+nav button.on{color:var(--text);border-color:var(--acc)}
+main{padding:20px;max-width:1300px;margin:0 auto}
+section{display:none}section.on{display:block}
+h2{font-size:19px;margin:0 0 6px}h3{font-size:16px;margin:18px 0 6px}
+.sub{color:var(--dim);margin:0 0 16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:13px;margin:2px;cursor:pointer;user-select:none}
+.chip .dot{width:8px;height:8px;border-radius:50%}
+.chip.on{border-color:var(--acc);background:#2a2414}
+.chip.req{border-style:dashed}
+.chip.frac{border-color:#8fd3ff;background:#132433}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--panel2);color:var(--dim);border:1px solid var(--line)}
+input,select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font:inherit}
+button.btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 12px;font:inherit;cursor:pointer}
+button.btn:hover{border-color:var(--acc)}
+button.btn.pri{background:var(--acc);color:#1b1305;border-color:var(--acc);font-weight:600}
+table{border-collapse:collapse;width:100%}
+td,th{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+th{color:var(--dim);font-weight:500;font-size:13px}
+.warn{color:var(--bad)}.ok{color:var(--good)}.dim{color:var(--dim)}
+/* timeline */
+.tl{display:flex;flex-direction:column;gap:0}
+.stage{display:grid;grid-template-columns:44px 1fr;gap:12px}
+.stage .num{width:34px;height:34px;border-radius:50%;background:var(--acc);color:#1b1305;font-weight:700;display:grid;place-items:center;margin-top:12px}
+.stage .bar{position:relative}
+.stage:not(:last-child) .rail{border-left:2px solid var(--line);margin-left:16px;height:100%}
+.stage .card{margin:8px 0}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:4px 12px;font-size:14px}
+.kv b{color:var(--dim);font-weight:500}
+/* tree */
+#treeWrap{display:grid;grid-template-columns:1fr 330px;gap:12px}
+#tree{width:100%;height:72vh;background:radial-gradient(ellipse at center,#141a2c,#090b12);border:1px solid var(--line);border-radius:10px;cursor:grab;touch-action:none}
+#tree text{font-size:20px;fill:#cfd5e6;pointer-events:none}
+#tree .node circle{stroke:#0b0e17;stroke-width:3;cursor:pointer}
+#tree .node.dim{opacity:.15}
+#tree .node.hl circle{stroke:#fff;stroke-width:4}
+#tree .node.sel circle{stroke:var(--acc);stroke-width:6}
+#tree line{stroke:#4a5680;stroke-width:4}
+#tree line.hl{stroke:var(--acc);stroke-width:8}
+#tree line.dim{opacity:.1}
+#tree line.ex{stroke:var(--bad);stroke-dasharray:14 10;stroke-width:6}
+#detail h3{margin-top:0}
+.legend{display:flex;flex-wrap:wrap;gap:2px;margin:8px 0}
+@media(max-width:900px){#treeWrap{grid-template-columns:1fr}#tree{height:60vh}}
+/* builder */
+#bWrap{display:grid;grid-template-columns:1fr 340px;gap:12px}
+@media(max-width:900px){#bWrap{grid-template-columns:1fr}}
+.sp{font-size:30px;font-weight:700;color:var(--acc)}
+.rot{display:flex;height:44px;border-radius:8px;overflow:hidden;margin:10px 0}
+.rot div{display:grid;place-items:center;font-size:13px;font-weight:600;color:#10131d}
+#syn svg text{font-size:14px;fill:var(--text)}
+#syn .tbox{cursor:pointer}
+#syn .tbox:hover rect{stroke:var(--acc)}
+footer{color:var(--dim);font-size:12px;padding:20px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+<h1>Idle Dyson Swarm <span>Skill Guide</span></h1>
+<p>Every skill in plain English, how skills team up, the best presets and what to unlock first. Built from the game's skill data and a speedrun simulator.</p>
+<nav id="nav">
+<button data-s="start" class="on">Start here</button>
+<button data-s="treeS">Skill tree</button>
+<button data-s="syn">How skills work together</button>
+<button data-s="build">Presets &amp; builder</button>
+<button data-s="unlock">Unlock order</button>
+<button data-s="frac">Fracturing</button>
+<button data-s="all">All skills</button>
+</nav>
+</header>
+<main>
+
+<section id="start" class="on">
+<h2>Your path from first run to Transcendence</h2>
+<p class="sub">What to unlock, which presets to run and what to fracture at each stage.</p>
+<div class="tl" id="timeline"></div>
+</section>
+
+<section id="treeS">
+<h2>Skill tree</h2>
+<p class="sub">Drag to move, scroll or pinch to zoom. Click a skill to see what it does, what it needs (gold) and what it can't be taken with (red).</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+<input id="tSearch" placeholder="Search skills…" style="flex:1;min-width:180px">
+<select id="tLine"><option value="">All lines</option></select>
+<select id="tTeam"><option value="">All teams</option></select>
+<button class="btn" id="tReset">Reset view</button>
+</div>
+<div id="treeWrap">
+<svg id="tree"></svg>
+<div class="card" id="detail"><p class="dim">Click a skill on the tree.</p></div>
+</div>
+<div class="legend" id="legend"></div>
+</section>
+
+<section id="syn">
+<h2>How skills work together</h2>
+<p class="sub">Skills come in teams. Arrows show what feeds what, and red dashed lines show teams that clash. Click a team to see its skills.</p>
+<div class="card" style="overflow-x:auto"><svg id="synSvg" viewBox="20 30 1010 530" style="width:100%;min-width:760px"></svg></div>
+<div class="grid" id="teamCards" style="margin-top:12px"></div>
+<h3>Skills that don't mix</h3>
+<div class="card" id="noMix"></div>
+</section>
+
+<section id="build">
+<h2>Presets &amp; builder</h2>
+<p class="sub">Load one of the top 5 presets or build your own. Prerequisites are added automatically, and the builder warns about clashes. Fractured skills (set on the Fracturing tab) cost 0 SP.</p>
+<div id="presetBtns" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"></div>
+<div id="bWrap">
+<div class="card"><div id="picker"></div></div>
+<div>
+<div class="card">
+<div class="dim">Skill Points needed</div><div class="sp" id="spTotal">0</div>
+<div id="bPresetInfo" class="dim" style="margin:4px 0 8px"></div>
+<div id="bWarn"></div>
+<h3>In this build</h3><div id="bList" class="dim">Nothing yet.</div>
+<h3>Lines you need unlocked</h3><div id="bLines" class="dim">—</div>
+<div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap">
+<button class="btn pri" id="bShare">Copy share link</button>
+<button class="btn" id="bClear">Clear</button>
+</div>
+<div id="bMsg" class="ok" style="margin-top:6px;font-size:13px"></div>
+</div>
+<div class="card" style="margin-top:12px">
+<h3 style="margin-top:0">Swap presets often</h3>
+<div class="rot"><div style="flex:10;background:#ffc861">Cash 10s</div><div style="flex:5;background:#7fc8ff">Sci 5s</div><div style="flex:20;background:#9be38f">Bots 20s</div><div style="flex:30;background:#d9a8ff">Buildings 30s</div></div>
+<p class="dim" style="margin:0;font-size:13px">Then repeat. Buy as you go. About 30 seconds before an Infinity, add Banking and Investment.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section id="unlock">
+<h2>Which skill lines to unlock first</h2>
+<p class="sub">Some skill lines must be bought with IP in the Infinity shop. This is the order that was fastest to Transcendence in our simulator.</p>
+<div class="card"><table id="lineTbl"></table></div>
+<h3>Infinity shop priority (before the lines)</h3>
+<div class="card"><ol style="margin:0;padding-left:20px"><li>3 Permanent Skill Points</li><li>Double IP</li><li>Double Time</li><li>Break The Loop</li><li>Secrets</li><li><b>Fragments line</b>, then <b>Terra line</b></li><li>Divisions, 10 Permanent Skill Points, megastructures, then the remaining lines</li></ol></div>
+<h3>First Infinity vs the long game</h3>
+<div class="grid">
+<div class="card"><b>Racing to first Infinity</b><p class="dim" style="margin:6px 0 0">You only have the base tree and up to 10 Skill Points. Rotate the Cash, Science, Bots and Buildings presets and take the top skills of each. Skip anything that needs a shop line. Bank 2 points before you reset.</p></div>
+<div class="card"><b>The long game (Transcendence)</b><p class="dim" style="margin:6px 0 0">Unlock Fragments and Terra early. Clear every Infinity Challenge for Catalysts and fracture the Swarm chain. Then farm IP and switch to the Late-game push preset with all 7 Fragments and the full Terra line.</p></div>
+</div>
+</section>
+
+<section id="frac">
+<h2>Fracturing</h2>
+<p class="sub">Spend 1 Catalyst to keep a skill forever. A fractured skill costs no Skill Points, needs no prerequisites, and loses its downside and its clashes. It survives every reset, but it can't be undone and it switches off inside challenges.</p>
+<div class="grid">
+<div class="card"><b>Where Catalysts come from</b><ul style="margin:6px 0 0;padding-left:18px"><li>Reaching goal 10 in your first run: 1</li><li>First clear of each Infinity Challenge: 1</li><li>Each Quantum Challenge: 2</li></ul></div>
+<div class="card"><b>Fracture order (our simulator)</b><ol id="fracOrder" style="margin:6px 0 0;padding-left:20px"></ol></div>
+</div>
+<h3>Mark your fractured skills</h3>
+<p class="dim">Click skills you've fractured. The builder will count them as free. This is saved in your browser.</p>
+<div class="card"><input id="fSearch" placeholder="Filter…" style="margin-bottom:8px;width:100%"><div id="fPicker"></div></div>
+</section>
+
+<section id="all">
+<h2>All skills</h2>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+<input id="aSearch" placeholder="Search name or effect…" style="flex:1;min-width:180px">
+<select id="aTeam"><option value="">All teams</option></select>
+<select id="aCost"><option value="">Any SP</option><option>1</option><option>2</option><option>3</option><option>4</option></select>
+<label class="dim" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="aNoDown"> No downside only</label>
+</div>
+<div class="card" style="overflow-x:auto"><table id="allTbl"></table></div>
+</section>
+</main>
+<footer>Fan-made guide, not affiliated with the developer. Skill data is from game version 4.2.8, and strategies were tested in a simulator. Numbers can change with game updates.</footer>
+
+<script>
+const D=[{"id":"addictionToPower","n":"Addiction to Power","c":1,"r":["indulgingInPower"],"x_":[],"g":"Power line","w":"Strongest buildings. The three penalties add up to half your Cash and Science. Fracture these to remove the penalties.","k":"Indulging in Power","f":"Assembly Lines, AI Managers, Servers, Data Centers and Planets are 200% stronger.","u":"power","px":-334.00003,"py":-324.99982},{"id":"agressiveAlgorithms","n":"Aggressive Algorithms","c":1,"r":["unsuspiciousAlgorithms"],"x_":[],"g":"Servers & Data Centers","w":"Servers, AI Managers and Assembly Lines get much stronger. Planets and Data Centers get weaker.","k":"Server/Assembly Line builds. Skip it if you rely on Planets","f":"Servers, AI Managers and Assembly Lines are 3× stronger.","u":"base","px":-976,"py":1261},{"id":"aiManagerTree","n":"AI Managers","c":1,"r":["startHereTree"],"x_":[],"g":"Building basics","w":"AI Managers make twice the Assembly Lines.","k":"Assembly Line builds","f":null,"u":"base","px":-748,"py":703.00006},{"id":"androids","n":"Androids","c":2,"r":["workerEfficiencyTree","panelLifetime20Tree"],"x_":[],"g":"Panels & Lifetime","w":"Panels slowly last longer over 10 minutes. Keep it assigned. Resets on Infinity.","k":"Lifetime builds","f":null,"u":"base","px":-158,"py":223},{"id":"artificiallyEnhancedPanels","n":"Artificially Enhanced Panels","c":1,"r":["panelLifetime20Tree"],"x_":[],"g":"Panels & Lifetime","w":"Panels last longer the more AI Managers you have.","k":"AI Manager builds","f":null,"u":"base","px":57.999996,"py":223.00003},{"id":"assemblyLineTree","n":"Assembly Lines","c":1,"r":["startHereTree"],"x_":[],"g":"Building basics","w":"Assembly Lines make twice the Bots.","k":"Bot builds","f":null,"u":"base","px":-748,"py":863.0001},{"id":"assemblyMegaLines","n":"Assembly Megalines","c":1,"r":["assemblyLineTree"],"x_":[],"g":"Building basics","w":"Assembly Lines get cheaper the more Planets you have.","k":"Planet skills, buying lots of Assembly Lines","f":null,"u":"base","px":-547,"py":863},{"id":"avocados","n":"Avocados","c":2,"r":[],"x_":[],"g":"Swarm","w":"Doubles a building's output once you've bought 69 of it.","k":"Swarm, Terra line","f":null,"u":"base","px":1687,"py":1717},{"id":"banking","n":"Banking","c":1,"r":[],"x_":[],"g":"Utility","w":"Saves 1 Skill Point for your next Infinity. Buy it just before resetting.","k":"Investment","f":null,"u":"base","px":-389,"py":-559.9999},{"id":"burnOut","n":"Burnout","c":1,"r":["manualLabour"],"x_":[],"g":"Manual Labour branch","w":"Triples Panels, but they die a bit sooner.","k":"Panel builds","f":"Triple panel production.","u":"base","px":574.3999,"py":-1046.9995},{"id":"citadelCouncil","n":"Citadel Council","c":1,"r":["shepherd"],"x_":["renegade"],"g":"Paragade line","w":"Panels last longer the more Panels have worn out.","k":"Shepherd","f":null,"u":"paragade","px":1484,"py":-1098.3994},{"id":"clusterNetworking","n":"Cluster Networking","c":1,"r":["rudimentarySingularity"],"x_":[],"g":"Servers & Data Centers","w":"Servers get better the more you have.","k":"Rudimentary Singularity","f":null,"u":"base","px":-1146,"py":1081},{"id":"coldFusion","n":"Cold Fusion","c":1,"r":["fusionReactors"],"x_":[],"g":"Manual Labour branch","w":"10× Science, but half the Cash.","k":"Science builds","f":"10× Science production.","u":"base","px":783.3994,"py":-1442.9995},{"id":"dataCenterTree","n":"Data Centers","c":1,"r":["startHereTree"],"x_":[],"g":"Building basics","w":"Data Centers make twice the Servers.","k":"Data Center builds","f":null,"u":"base","px":-748,"py":383.00006},{"id":"dimensionalCatCables","n":"Dimensional CAT cables","c":1,"r":["pocketDimensions"],"x_":[],"g":"Servers & Data Centers","w":"Pocket Dimensions give 5× the Data Centers. Planets make a few fewer.","k":"Pocket Dimensions","f":"5× as many Data Centers from Pocket Dimensions.","u":"base","px":-1200.2,"py":452.99997},{"id":"doubleScienceTree","n":"Science ×2","c":1,"r":["startHereTree"],"x_":[],"g":"Starter tree","w":"Doubles Science.","k":"Any Science build","f":null,"u":"base","px":-158,"py":658},{"id":"dysonSubsidies","n":"Dyson Subsidies","c":1,"r":["manualLabour"],"x_":[],"g":"Manual Labour branch","w":"Extra Cash before your first star is surrounded, extra Bots after.","k":"Early in every run","f":null,"u":"base","px":392.3994,"py":-880.9995},{"id":"economicDominance","n":"Economic Dominance","c":1,"r":["economicRevolution"],"x_":["scientificDominance"],"g":"Starter tree","w":"Huge Cash boost, but cuts Science.","k":"Cash builds. **Can't take with** Scientific Dominance","f":"20× Cash production.","u":"base","px":-334.00006,"py":-171.99994},{"id":"economicRevolution","n":"Economic Revolution","c":1,"r":["workerEfficiencyTree"],"x_":[],"g":"Starter tree","w":"Big Cash boost if at least half your bots are Workers.","k":"Worker Boost, Economic Dominance","f":null,"u":"base","px":-334.00006,"py":12},{"id":"endOfTheLine","n":"End of the Line","c":1,"r":["worthySacrifice"],"x_":[],"g":"Manual Labour branch","w":"5× Bots, but Planets get weaker.","k":"Worthy Sacrifice","f":"5× Bot production from Assembly Lines.","u":"base","px":203.3999,"py":-1209.9995},{"id":"fragmentAssembly","n":"Fragment Assembly","c":1,"r":[],"x_":[],"g":"Fragments","w":"Triples all buildings if you have 4 other Fragments assigned.","k":"4+ other Fragments","f":null,"u":"fragments","px":259,"py":-94},{"id":"fusionReactors","n":"Fusion Reactors","c":1,"r":["burnOut"],"x_":[],"g":"Manual Labour branch","w":"5× Panels, but less Cash.","k":"Burnout","f":"5× Panel production.","u":"base","px":783.3994,"py":-1270.9995},{"id":"galacticPradigmShift","n":"Galactic Paradigm Shift","c":1,"r":["dysonSubsidies"],"x_":[],"g":"Manual Labour branch","w":"Planets stronger, even more so after your first galaxy. Leads to the Terra line.","k":"Planet builds, Terra","f":null,"u":"base","px":203.3999,"py":-880.9995},{"id":"higgsBoson","n":"Higgs Boson","c":2,"r":["startHereTree"],"x_":[],"g":"Starter tree","w":"More Cash for every galaxy you've engulfed.","k":"Late in a run","f":null,"u":"base","px":-334.00006,"py":658},{"id":"hubbleTelescope","n":"Hubble Telescope","c":1,"r":["scientificPlanets"],"x_":[],"g":"Planets & Shoulders","w":"Doubles Scientific Planets.","k":"Scientific Planets","f":null,"u":"base","px":-748,"py":12.000008},{"id":"hypercubeNetworks","n":"Hypercube Networks","c":1,"r":["whatWillComeToPass"],"x_":["whatCouldHaveBeen"],"g":"Servers & Data Centers","w":"Data Centers get better the more Servers you have.","k":"Server builds","f":null,"u":"base","px":-1346,"py":1081},{"id":"idleElectricSheep","n":"Idle Electric Sheep","c":2,"r":[],"x_":[],"g":"Utility","w":"Offline time counts double.","k":"Playing offline","f":null,"u":"base","px":-90,"py":-225},{"id":"idleSpaceFlight","n":"Idle Spaceflight","c":3,"r":["producedAsScienceTree"],"x_":[],"g":"Starter tree","w":"More Science the more Panels you have running.","k":"Panel and Lifetime skills","f":null,"u":"base","px":228,"py":658},{"id":"indulgingInPower","n":"Indulging in Power","c":1,"r":["tasteOfPower"],"x_":[],"g":"Power line","w":"Even stronger buildings, with a bigger penalty.","k":"Taste of Power","f":"Assembly Lines, AI Managers, Servers, Data Centers and Planets are 100% stronger.","u":"power","px":-497,"py":-324.99982},{"id":"investmentPortfolio","n":"Investment","c":1,"r":["banking"],"x_":[],"g":"Utility","w":"Saves another point.","k":"Banking","f":null,"u":"base","px":-216,"py":-560},{"id":"jamesWebbTelescope","n":"James Webb Telescope","c":1,"r":["hubbleTelescope"],"x_":[],"g":"Planets & Shoulders","w":"Quadruples Scientific Planets.","k":"Hubble Telescope","f":null,"u":"base","px":-748,"py":-172},{"id":"manualLabour","n":"Manual Labour","c":1,"r":[],"x_":[],"g":"Manual Labour branch","w":"Brings back the manual build button, which now makes Assembly Lines. Great early on.","k":"Early game, Built By Hand challenge","f":null,"u":"base","px":743.3999,"py":-880.9995},{"id":"megaSwarm","n":"Mega Swarm","c":2,"r":["superSwarm"],"x_":[],"g":"Swarm","w":"Makes that bonus bigger.","k":"Super Swarm","f":null,"u":"base","px":1107.6997,"py":-745.9995},{"id":"monetaryPolicy","n":"Monetary Policy","c":1,"r":["workerEfficiencyTree"],"x_":[],"g":"Fragments","w":"More Cash.","k":"Other Fragments","f":null,"u":"fragments","px":-497,"py":222.99998},{"id":"oneMinutePlan","n":"One Minute Plan","c":1,"r":["worthySacrifice","dysonSubsidies"],"x_":[],"g":"Manual Labour branch","w":"Much stronger Assembly Lines if Panels last at least a minute.","k":"Panel Lifetime skills","f":null,"u":"base","px":392.3999,"py":-1046.999},{"id":"panelLifetime20Tree","n":"20s Lifetime","c":1,"r":["startHereTree"],"x_":[],"g":"Panels & Lifetime","w":"Panels last longer.","k":"All Lifetime skills","f":null,"u":"base","px":-158,"py":453},{"id":"panelMaintenance","n":"Panel Maintenance","c":3,"r":["manualLabour"],"x_":[],"g":"Paragade line","w":"Panels last longer the more bots are on Workers.","k":"Worker-heavy slider","f":null,"u":"paragade","px":917.3999,"py":-1021.9995},{"id":"panelWarranty","n":"Panel Warranty","c":1,"r":["panelLifetime20Tree"],"x_":[],"g":"Fragments","w":"Panels last longer.","k":"Other Fragments","f":null,"u":"fragments","px":58,"py":450},{"id":"paragon","n":"Paragon","c":1,"r":["panelMaintenance"],"x_":["renegade"],"g":"Paragade line","w":"About 50× Science.","k":"Science builds. **Can't take with** Renegade","f":null,"u":"paragade","px":1107.6992,"py":-1098.3994},{"id":"parallelComputation","n":"Parallel Computation","c":1,"r":["hypercubeNetworks","clusterNetworking"],"x_":["whatCouldHaveBeen"],"g":"Servers & Data Centers","w":"A stronger version of Hypercube Networks.","k":"Hypercube, Cluster Networking","f":null,"u":"base","px":-1246,"py":1255.1},{"id":"parallelProcessing","n":"Parallel Processing","c":1,"r":["serverTree","aiManagerTree","assemblyLineTree"],"x_":[],"g":"Building basics","w":"Servers get stronger the more Servers you own.","k":"Server skills below","f":null,"u":"base","px":-976.0001,"py":650.0001},{"id":"planetAssembly","n":"Planet Assembly","c":1,"r":["galacticPradigmShift","versatileProductionTactics"],"x_":[],"g":"Manual Labour branch","w":"Free Planets from your Assembly Lines.","k":"Assembly Line builds","f":null,"u":"base","px":-3.5996094,"py":-880.9995},{"id":"planetsTree","n":"Planets","c":1,"r":["startHereTree"],"x_":[],"g":"Building basics","w":"Planets make twice the Data Centers.","k":"Planet builds","f":null,"u":"base","px":-748,"py":223.00006},{"id":"pocketAndroids","n":"Pocket Androids","c":1,"r":["solarBubbles"],"x_":["whatCouldHaveBeen"],"g":"Servers & Data Centers","w":"Pocket Dimensions slowly power up over one hour, up to 100×. Keep it assigned.","k":"Long sessions","f":null,"u":"base","px":-1487.2001,"py":802.99994},{"id":"pocketDimensions","n":"Pocket Dimensions","c":1,"r":["parallelProcessing","dataCenterTree"],"x_":[],"g":"Servers & Data Centers","w":"Gives free Data Centers. You get more the more Workers you have.","k":"Worker-heavy slider, CAT cables","f":null,"u":"base","px":-976.0001,"py":453.00012},{"id":"pocketMultiverse","n":"Pocket Multiverse","c":2,"r":["pocketProtectors"],"x_":[],"g":"Servers & Data Centers","w":"Makes Pocket Protectors a lot stronger.","k":"Pocket Protectors","f":null,"u":"base","px":-1200.2,"py":802.99994},{"id":"pocketProtectors","n":"Pocket Protectors","c":1,"r":["dimensionalCatCables"],"x_":[],"g":"Servers & Data Centers","w":"More Data Centers the more Scientists you have.","k":"Pocket Multiverse","f":null,"u":"base","px":-1200.2,"py":646},{"id":"powerOverwhelming","n":"Power Overwhelming","c":1,"r":["powerUnderwhelming"],"x_":[],"g":"Manual Labour branch","w":"The same idea for Cash.","k":"Power Underwhelming","f":null,"u":"base","px":449.3994,"py":-1442.9995},{"id":"powerUnderwhelming","n":"Power Underwhelming","c":1,"r":["coldFusion"],"x_":[],"g":"Manual Labour branch","w":"Boosts Science, and the boost grows as your Science gets bigger.","k":"Cold Fusion","f":null,"u":"base","px":614.3994,"py":-1442.9995},{"id":"producedAsScienceTree","n":"Science Boost","c":1,"r":["doubleScienceTree"],"x_":[],"g":"Starter tree","w":"The more bots you put on Science, the more Science you get.","k":"Science-heavy slider, Scientific Revolution","f":null,"u":"base","px":10,"py":658},{"id":"productionScaling","n":"Production Scaling","c":1,"r":["superSwarm"],"x_":[],"g":"Fragments","w":"The Swarm buying bonus starts earlier (before 100 buildings).","k":"Swarm skills, other Fragments","f":null,"u":"fragments","px":917.3999,"py":-569.1997},{"id":"progressiveAssembly","n":"Progressive Assembly","c":1,"r":["assemblyLineTree"],"x_":[],"g":"Fragments","w":"Stronger Assembly Lines.","k":"Other Fragments","f":null,"u":"fragments","px":-547,"py":1032},{"id":"purityOfBody","n":"Purity of Body","c":2,"r":["purityOfMind"],"x_":[],"g":"Purity line","w":"More Bots for every unspent point.","k":"Purity of Mind","f":null,"u":"purity","px":743.3999,"py":-518.9995},{"id":"purityOfMind","n":"Purity of Mind","c":2,"r":["manualLabour"],"x_":[],"g":"Purity line","w":"More Cash and Science for every Skill Point you leave unspent.","k":"Lots of spare SP","f":null,"u":"purity","px":743.3999,"py":-696.999},{"id":"purityOfSEssence","n":"Purity of Essence","c":3,"r":["purityOfBody"],"x_":[],"g":"Purity line","w":"Boosts everything for every unspent point. Huge with a big pile of points.","k":"Late game when you have many SP","f":null,"u":"purity","px":743.3999,"py":-341.99902},{"id":"quantumComputing","n":"Quantum Computing","c":1,"r":["parallelComputation"],"x_":["whatCouldHaveBeen"],"g":"Servers & Data Centers","w":"Pocket Dimensions get stronger the more Servers Rudimentary Singularity makes.","k":"Rudimentary Singularity, Pocket Dimensions","f":null,"u":"base","px":-1246,"py":1427},{"id":"reapers","n":"Reapers","c":1,"r":["saren"],"x_":["paragon"],"g":"Paragade line","w":"More Panels the more Panels have worn out.","k":"Saren","f":null,"u":"paragade","px":1484,"py":-946.999},{"id":"regulatedAcademia","n":"Regulated Academia","c":1,"r":["coldFusion"],"x_":[],"g":"Fragments","w":"Stronger Cash and Science Boosts.","k":"Other Fragments","f":null,"u":"fragments","px":957.3999,"py":-1442.9995},{"id":"renegade","n":"Renegade","c":1,"r":["panelMaintenance"],"x_":["paragon"],"g":"Paragade line","w":"About 50× Cash.","k":"Cash builds. **Can't take with** Paragon","f":null,"u":"paragade","px":1107.6992,"py":-946.999},{"id":"renewableEnergy","n":"Renewable Energy","c":1,"r":["artificiallyEnhancedPanels"],"x_":[],"g":"Panels & Lifetime","w":"Panels last longer once you have lots of Workers.","k":"Worker-heavy slider","f":null,"u":"base","px":58,"py":12},{"id":"repeatableResearch","n":"Repeatable Research","c":1,"r":["doubleScienceTree"],"x_":[],"g":"Starter tree","w":"Research upgrades get cheaper the more you've already upgraded them.","k":"Long runs, research spending","f":null,"u":"base","px":10.000007,"py":850},{"id":"rocketMania","n":"Rocket Mania","c":3,"r":["endOfTheLine"],"x_":[],"g":"Manual Labour branch","w":"Boosts Panels, and the boost grows as your Panels grow.","k":"Panel builds","f":null,"u":"base","px":203.3999,"py":-1381.9995},{"id":"rudimentarySingularity","n":"Rudimentary Singularity","c":1,"r":["parallelProcessing"],"x_":[],"g":"Servers & Data Centers","w":"Data Centers also make Servers, and make more as your Assembly Lines grow. Your AI Managers have to be producing first.","k":"Unsuspicious Algorithms, Cluster Networking","f":null,"u":"base","px":-976.0001,"py":1081},{"id":"saren","n":"Saren","c":1,"r":["renegade"],"x_":["paragon"],"g":"Paragade line","w":"40× Panels.","k":"Renegade","f":null,"u":"paragade","px":1297,"py":-947},{"id":"scientificDominance","n":"Scientific Dominance","c":1,"r":["scientificRevolution"],"x_":["economicDominance"],"g":"Starter tree","w":"Huge Science boost, but cuts Cash.","k":"Science builds. **Can't take with** Economic Dominance","f":"20× Science production.","u":"base","px":-158,"py":1032},{"id":"scientificPlanets","n":"Scientific Planets","c":1,"r":["planetsTree","pocketDimensions"],"x_":[],"g":"Planets & Shoulders","w":"Gives free Planets. You get more the more Scientists you have.","k":"Hubble, James Webb, Shoulders skills","f":null,"u":"base","px":-976.0001,"py":283.00003},{"id":"scientificRevolution","n":"Scientific Revolution","c":1,"r":["doubleScienceTree"],"x_":[],"g":"Starter tree","w":"Big Science boost if at least half your bots are on Science.","k":"Science Boost, Scientific Dominance","f":null,"u":"base","px":-158,"py":849.99994},{"id":"serverTree","n":"Servers","c":1,"r":["startHereTree"],"x_":[],"g":"Building basics","w":"Servers make twice the AI Managers.","k":"Server builds","f":null,"u":"base","px":-748,"py":533.00006},{"id":"shellWorlds","n":"Shell Worlds","c":1,"r":["planetAssembly"],"x_":[],"g":"Manual Labour branch","w":"Free Planets from your Planets.","k":"Planet Assembly","f":null,"u":"base","px":-3.5996094,"py":-696.999},{"id":"shepherd","n":"Shepherd","c":1,"r":["paragon"],"x_":["renegade"],"g":"Paragade line","w":"Panels last much longer.","k":"Paragon","f":null,"u":"paragade","px":1297,"py":-1098.3994},{"id":"shoulderSurgery","n":"Shoulder Surgery","c":1,"r":["whatCouldHaveBeen"],"x_":["whatWillComeToPass"],"g":"Servers & Data Centers","w":"Shoulders of the Fallen also boosts Pocket Dimensions.","k":"Shoulders of the Fallen","f":null,"u":"base","px":-1487.2001,"py":452.99997},{"id":"shouldersOfGiants","n":"Shoulders of Giants","c":1,"r":["scientificPlanets"],"x_":[],"g":"Planets & Shoulders","w":"Scientific Planets also give free Science Boosts.","k":"The other Shoulders skills","f":null,"u":"base","px":-1200.2,"py":282.99997},{"id":"shouldersOfPrecursors","n":"Shoulders of Precursors","c":1,"r":["shouldersOfGiants"],"x_":["shouldersOfTheEnlightened"],"g":"Planets & Shoulders","w":"Science boosts also count for Cash, but your normal Cash boosts turn off. Fractured, you keep both.","k":"Science builds. **Can't take with** Enlightened","f":"Science multipliers also multiply Cash production, alongside existing Cash multipliers.","u":"base","px":-1346,"py":112},{"id":"shouldersOfTheEnlightened","n":"Shoulders of the Enlightened","c":1,"r":["shouldersOfGiants"],"x_":["shouldersOfPrecursors"],"g":"Planets & Shoulders","w":"Scientific Planets also give free Cash Boosts.","k":"Revolution. **Can't take with** Precursors","f":"Scientific Planets also produce Cash Boosts.","u":"base","px":-1346,"py":283.00003},{"id":"shouldersOfTheFallen","n":"Shoulders of the Fallen","c":1,"r":["shouldersOfPrecursors"],"x_":["shouldersOfTheEnlightened"],"g":"Planets & Shoulders","w":"Science Boosts give you extra Planets.","k":"Precursors, Shoulder Surgery","f":null,"u":"base","px":-1487.2001,"py":112},{"id":"shouldersOfTheRevolution","n":"Shoulders of the Revolution","c":1,"r":["shouldersOfTheEnlightened"],"x_":["shouldersOfPrecursors"],"g":"Planets & Shoulders","w":"More Cash for every Science Boost you have.","k":"Enlightened","f":null,"u":"base","px":-1487.2001,"py":282.99994},{"id":"solarBubbles","n":"Solar Bubbles","c":1,"r":["whatWillComeToPass"],"x_":["whatCouldHaveBeen"],"g":"Servers & Data Centers","w":"Pocket Dimensions get stronger the longer your Panels last.","k":"Panel Lifetime skills","f":null,"u":"base","px":-1487.2001,"py":646},{"id":"startHereTree","n":"Cash & Science","c":1,"r":[],"x_":[],"g":"Starter tree","w":"A small boost to Cash and Science. It's the root of the tree.","k":"Everything","f":null,"u":"base","px":-334.00006,"py":453},{"id":"stayingPower","n":"Staying Power","c":2,"r":["artificiallyEnhancedPanels"],"x_":[],"g":"Panels & Lifetime","w":"The longer Panels last, the more Bots your Assembly Lines make.","k":"Lifetime skills","f":null,"u":"base","px":250.0001,"py":223.00003},{"id":"stellarDominance","n":"Stellar Dominance","c":3,"r":["stellarSacrifices"],"x_":[],"g":"Stellar line","w":"Panels last 10× longer, but much less Cash.","k":"Stellar Sacrifices","f":"1,000× Stellar output. 10× Panel Lifetime while the normal pre-bonus Bot requirement is met. Removes this skill’s extra Bot-cost factor and Cash penalty.","u":"stellar","px":33,"py":1586},{"id":"stellarImprovements","n":"Stellar Improvements","c":3,"r":["stellarSacrifices"],"x_":[],"g":"Stellar line","w":"Sacrifices cost far fewer Bots.","k":"Stellar Sacrifices","f":"2× Stellar output and 1,000× lower Bot costs, permanently without assigned Skill Points.","u":"stellar","px":-145.29987,"py":1585.9998},{"id":"stellarObliteration","n":"Stellar Obliteration","c":2,"r":["stellarSacrifices"],"x_":[],"g":"Stellar line","w":"Sacrifices are 1,000× stronger, but your Cash and Science drop.","k":"Stellar Sacrifices","f":"1,000× Stellar output and 1,000× effective Stellar Galaxies. Removes this skill’s extra Bot cost and Cash/Science penalty.","u":"stellar","px":-235.99982,"py":1403.9998},{"id":"stellarSacrifices","n":"Stellar Sacrifices","c":2,"r":[],"x_":[],"g":"Stellar line","w":"Every second, turns Bots into copies of your best building. Gets stronger with more galaxies.","k":"Late game","f":"Create your highest owned facility, including megastructures, without consuming Bots: max(0, log10(Stellar Galaxies))² per second, multiplied by owned Stellar benefits, Discovery and Stellar Swarm. No output at one Stellar Galaxy or below.","u":"stellar","px":-54.999817,"py":1403.9998},{"id":"superRadiantScattering","n":"Super-Radiant Scattering","c":3,"r":["scientificPlanets"],"x_":[],"g":"Planets & Shoulders","w":"Boosts everything a little more every second it's assigned. It resets on Infinity, so assign it early and leave it there.","k":"Long runs, offline time","f":null,"u":"base","px":-1200.2,"py":12},{"id":"superSwarm","n":"Super Swarm","c":2,"r":["manualLabour"],"x_":[],"g":"Swarm","w":"Each building you buy past 100 boosts that building more.","k":"Buying lots, Terra line, Avocados","f":null,"u":"base","px":917.3999,"py":-745.9995},{"id":"superchargedPower","n":"Supercharged Power","c":1,"r":["workerEfficiencyTree"],"x_":[],"g":"Power line","w":"Boosts all buildings, Cash and Science. No downside.","k":"Everything","f":null,"u":"power","px":-497,"py":12.000061},{"id":"supernova","n":"Supernova","c":4,"r":["stellarObliteration"],"x_":[],"g":"Stellar line","w":"Sacrifices get even stronger, but turns off your buying bonuses while assigned.","k":"Obliteration. Clashes with Swarm/Avocados unless fractured","f":"1,000× Stellar output and another 1,000× effective Stellar Galaxies. Removes this skill’s extra Bot cost and restores purchase bonuses, including Stellar Swarm scaling.","u":"stellar","px":-411,"py":1404},{"id":"tasteOfPower","n":"Taste of Power","c":1,"r":["superchargedPower"],"x_":[],"g":"Power line","w":"Stronger buildings, but less Cash and Science.","k":"Building-heavy builds","f":"Assembly Lines, AI Managers, Servers, Data Centers and Planets are 50% stronger.","u":"power","px":-497,"py":-171.99994},{"id":"terraEculeo","n":"Terra Eculeo","c":1,"r":["terraFirma"],"x_":[],"g":"Terra line","w":"They also count as Servers.","k":"Terra Firma","f":null,"u":"terra","px":203.3999,"py":-518.9995},{"id":"terraFirma","n":"Terra Firma","c":1,"r":["galacticPradigmShift"],"x_":[],"g":"Terra line","w":"Planets you buy also count as Data Centers for buying bonuses.","k":"Swarm, Avocados","f":null,"u":"terra","px":203.3999,"py":-669.1997},{"id":"terraGloriae","n":"Terra Gloriae","c":1,"r":["terraNova"],"x_":[],"g":"Terra line","w":"Planets get cheaper the more you own.","k":"Terra Nova","f":null,"u":"terra","px":517.3999,"py":-669.1997},{"id":"terraInfirma","n":"Terra Infirma","c":1,"r":["terraEculeo"],"x_":[],"g":"Terra line","w":"They also count as AI Managers.","k":"Terra Eculeo","f":null,"u":"terra","px":361.3994,"py":-518.9995},{"id":"terraIrradiant","n":"Terra Irradient","c":1,"r":["terraNullius","terraGloriae"],"x_":[],"g":"Terra line","w":"Each Planet you buy counts 12 times.","k":"The whole Terra line + Swarm","f":null,"u":"terra","px":517.3999,"py":-373.60156},{"id":"terraNova","n":"Terra Nova","c":1,"r":["terraFirma"],"x_":[],"g":"Terra line","w":"Planets get cheaper.","k":"Planet builds","f":null,"u":"terra","px":361.3999,"py":-669.1997},{"id":"terraNullius","n":"Terra Nullius","c":1,"r":["terraInfirma"],"x_":[],"g":"Terra line","w":"They also count as Assembly Lines.","k":"Terra Infirma","f":null,"u":"terra","px":361.3999,"py":-373.60156},{"id":"terraformingProtocols","n":"Terraforming Protocols","c":1,"r":["scientificPlanets"],"x_":[],"g":"Fragments","w":"Free Planets every second.","k":"Other Fragments","f":null,"u":"fragments","px":-976,"py":12},{"id":"ultimateSwarm","n":"Ultimate Swarm","c":3,"r":["megaSwarm"],"x_":[],"g":"Swarm","w":"Makes it bigger still.","k":"Mega Swarm","f":null,"u":"base","px":1107.6997,"py":-569.1997},{"id":"unsuspiciousAlgorithms","n":"Unsuspicious Algorithms","c":1,"r":["rudimentarySingularity"],"x_":[],"g":"Servers & Data Centers","w":"Rudimentary Singularity makes 10× the Servers.","k":"Rudimentary Singularity","f":null,"u":"base","px":-789,"py":1081},{"id":"versatileProductionTactics","n":"Versatile Production Tactics","c":1,"r":["oneMinutePlan"],"x_":[],"g":"Manual Labour branch","w":"More AI Managers, plus stronger Planets once you own 100.","k":"Planet builds","f":null,"u":"base","px":-3.6000977,"py":-1046.9995},{"id":"whatCouldHaveBeen","n":"What could’ve been","c":1,"r":["dimensionalCatCables","shouldersOfGiants"],"x_":["whatWillComeToPass"],"g":"Servers & Data Centers","w":"Shoulders of Giants also gets stronger from Pocket Dimensions.","k":"Shoulders path. **Can't take with** What Will Come to Pass","f":null,"u":"base","px":-1346,"py":453},{"id":"whatWillComeToPass","n":"What Will Come to Pass","c":1,"r":["dimensionalCatCables"],"x_":["whatCouldHaveBeen"],"g":"Servers & Data Centers","w":"Each Data Center you buy boosts all Data Centers.","k":"Data Center path. **Can't take with** What Could've Been","f":null,"u":"base","px":-1346,"py":646},{"id":"workerBoost","n":"Worker Boost","c":1,"r":["workerEfficiencyTree"],"x_":[],"g":"Starter tree","w":"The more bots you put on Workers, the more Cash you get.","k":"Worker-heavy slider, Economic Revolution","f":null,"u":"base","px":-170.00006,"py":12.000061},{"id":"workerEfficiencyTree","n":"Worker Efficiency","c":1,"r":["startHereTree"],"x_":[],"g":"Starter tree","w":"Doubles Panels.","k":"Any Cash/Panel build","f":null,"u":"base","px":-334.00012,"py":223.00003},{"id":"worthySacrifice","n":"Worthy Sacrifice","c":1,"r":["burnOut"],"x_":[],"g":"Manual Labour branch","w":"Assembly Lines 5× stronger, but Panels last half as long.","k":"Bot builds","f":"Assembly Lines are 5× as effective.","u":"base","px":392.3994,"py":-1209.9995}];
+const PRESETS={"cash": ["workerBoost", "economicDominance", "manualLabour", "burnOut", "fusionReactors", "startHereTree", "panelLifetime20Tree", "workerEfficiencyTree", "economicRevolution"], "science": ["startHereTree", "doubleScienceTree", "producedAsScienceTree", "manualLabour", "burnOut", "fusionReactors", "coldFusion", "powerUnderwhelming", "scientificRevolution", "scientificDominance", "panelLifetime20Tree", "repeatableResearch"], "bots": ["manualLabour", "burnOut", "worthySacrifice", "endOfTheLine", "avocados", "dysonSubsidies", "oneMinutePlan", "startHereTree", "assemblyLineTree", "fusionReactors"], "buildings": ["pocketDimensions", "serverTree", "manualLabour", "avocados", "aiManagerTree", "startHereTree", "assemblyLineTree", "assemblyMegaLines", "parallelProcessing", "dataCenterTree", "planetsTree"], "push": ["manualLabour", "dysonSubsidies", "galacticPradigmShift", "terraFirma", "terraEculeo", "terraInfirma", "terraNullius", "terraNova", "terraGloriae", "terraIrradiant", "superSwarm", "productionScaling", "fragmentAssembly", "startHereTree", "workerEfficiencyTree", "monetaryPolicy", "panelLifetime20Tree", "panelWarranty", "assemblyLineTree", "progressiveAssembly", "burnOut", "fusionReactors", "coldFusion", "regulatedAcademia", "planetsTree", "serverTree", "aiManagerTree", "parallelProcessing", "dataCenterTree", "pocketDimensions", "scientificPlanets", "terraformingProtocols"]};
+const BY=Object.fromEntries(D.map(s=>[s.id,s]));
+const TEAMS=['Starter tree','Building basics','Servers & Data Centers','Planets & Shoulders','Panels & Lifetime','Manual Labour branch','Swarm','Power line','Paragade line','Purity line','Terra line','Stellar line','Fragments','Utility'];
+const COL={'Starter tree':'#ffc861','Building basics':'#d9a8ff','Servers & Data Centers':'#8f9cff','Planets & Shoulders':'#5fd3c6','Panels & Lifetime':'#ffe08a','Manual Labour branch':'#9be38f','Swarm':'#ff8f6b','Power line':'#ff6b9a','Paragade line':'#c0c6d8','Purity line':'#f2f2f2','Terra line':'#6fbf5f','Stellar line':'#7fc8ff','Fragments':'#ffb347','Utility':'#8a93ad'};
+const LINES={base:'Base tree (always)',fragments:'Fragments',terra:'Terra',stellar:'Stellar',purity:'Purity',power:'Power',paragade:'Paragade'};
+const LINEINFO=[['fragments',2,'Huge boost while farming and pushing. Buy right after Break The Loop.'],['terra',2,'Essential for the late push. Planets count as every building.'],['stellar',4,'Late-game scaling: turns Bots into your best building.'],['purity',3,'Small help in the push (about 1–2 hours saved).'],['power',2,'Rarely used. Strong buildings but big Cash/Science penalties unless fractured.'],['paragade',1,'Rarely used. Cheap. Pick Paragon (Science) or Renegade (Cash).']];
+const FRAC=[['superSwarm','Buying bonus 1%→2%. Unlocks Botnet, Head Start, Deferred Billing.'],['megaSwarm','Bonus →3%. Unlocks Pooled Purchases, Economy of Scale.'],['ultimateSwarm','Bonus →5%. The whole 7 SP chain is now free. Unlocks Steady Supply and more.'],['superRadiantScattering','Always charging. Unlocks 7 SRS augments.'],['productionScaling','Buying bonus starts earlier. Unlocks Compound Fragments and Reductive Scaling, the push engine.'],['avocados','Free ×2 at 69 of each building, forever.'],['manualLabour','Unlocks the Manual Labour augments.']];
+const PNAME={cash:'1. Cash',science:'2. Science',bots:'3. Bots',buildings:'4. Buildings',push:'5. Late-game push'};
+const PINFO={cash:'Slider: all bots on Workers. For spending money on buildings.',science:'Slider: all bots on Science. For buying research.',bots:'Slider: all bots on Workers. Growing the swarm, finishing goals, right before Infinity.',buildings:'Slider: all bots on Workers. When buildings are making buildings.',push:'Slider: about 85–90% Workers. After challenges, with the Swarm chain fractured. Add augments: Botnet, Pooled Purchases, Economy of Scale, Compound Fragments, Reductive Scaling.'};
+const DOWN=/but|less|weaker|cuts|drop|turns off|die a bit|half the|half as/i;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const chip=(id,cls='')=>`<span class="chip ${cls}" data-id="${id}"><span class="dot" style="background:${COL[BY[id].g]}"></span>${esc(BY[id].n)}</span>`;
+let fractured=new Set(); try{fractured=new Set(JSON.parse(localStorage.getItem('ids_frac')||'[]'))}catch(e){}
+const saveFrac=()=>{try{localStorage.setItem('ids_frac',JSON.stringify([...fractured]))}catch(e){}};
+
+/* nav */
+const goto=s=>{document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));document.querySelectorAll('section').forEach(x=>x.classList.toggle('on',x.id===s));if(s==='treeS')fitTree(false)};
+document.getElementById('nav').onclick=e=>{if(e.target.dataset.s)goto(e.target.dataset.s)};
+
+/* timeline */
+const ST=[
+['First run → first Infinity','Base tree only, up to 10 Skill Points (from goals).',['cash','science','bots','buildings'],'At goal 10 you earn your first Catalyst. Super Swarm is the long-term pick (the best run-1 pick is untested).','Rotate presets. About 30s before Infinity, assign Banking + Investment.'],
+['Early Infinities','Shop: 3 Permanent SP → Double IP → Double Time → Break The Loop → Secrets.',['cash','science','bots','buildings'],'—','Same rotation. Your SP grows each Infinity.'],
+['Unlock lines','Buy the Fragments line, then Terra (2 IP each).',['buildings'],'—','Start adding all 7 Fragments together while farming.'],
+['Infinity Challenges (from ~1,000 IP)','Clear all of them. Each first clear gives a Catalyst and SP.',['buildings'],'Fracture Super Swarm → Mega Swarm → Ultimate Swarm, then Super-Radiant Scattering and Production Scaling.','Fractures are OFF inside challenges. Set your auto-assign to the challenge build.'],
+['The push → Transcendence','Stellar, Purity, Power and Paragade lines are optional extras.',['push'],'Avocados, Manual Labour.','Switch to the Late-game push preset with augments first. Clearing all challenges is what makes growth explode.']];
+document.getElementById('timeline').innerHTML=ST.map((s,i)=>`<div class="stage"><div><div class="num">${i+1}</div><div class="rail"></div></div><div class="card"><h3 style="margin-top:0">${s[0]}</h3><div class="kv"><b>Unlocks</b><span>${s[1]}</span><b>Presets</b><span>${s[2].map(p=>`<span class="chip" data-p="${p}">${PNAME[p]}</span>`).join('')}</span><b>Fracture</b><span>${s[3]}</span><b>Tips</b><span>${s[4]}</span></div></div></div>`).join('');
+document.getElementById('timeline').onclick=e=>{const p=e.target.closest('[data-p]');if(p){loadPreset(p.dataset.p);goto('build')}};
+
+/* tree */
+const svg=document.getElementById('tree');const NS='http://www.w3.org/2000/svg';
+const minX=Math.min(...D.map(s=>s.px)),maxX=Math.max(...D.map(s=>s.px)),minY=Math.min(...D.map(s=>-s.py)),maxY=Math.max(...D.map(s=>-s.py));
+let vb={x:minX-150,y:minY-150,w:maxX-minX+300,h:maxY-minY+300};const VB0={...vb};
+const setVB=()=>svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+function fitTree(reset){if(reset)vb={...VB0};const r=svg.getBoundingClientRect();if(r.width){const a=r.width/r.height,cx=vb.x+vb.w/2,cy=vb.y+vb.h/2;if(vb.w/vb.h<a)vb.w=vb.h*a;else vb.h=vb.w/a;vb.x=cx-vb.w/2;vb.y=cy-vb.h/2}setVB()}
+const gE=document.createElementNS(NS,'g'),gN=document.createElementNS(NS,'g');svg.append(gE,gN);
+const edges=[];
+D.forEach(s=>{s.r.forEach(r=>{const a=BY[r],l=document.createElementNS(NS,'line');l.setAttribute('x1',a.px);l.setAttribute('y1',-a.py);l.setAttribute('x2',s.px);l.setAttribute('y2',-s.py);gE.append(l);edges.push({a:r,b:s.id,el:l,ex:false})})});
+const exDone=new Set();D.forEach(s=>s.x_.forEach(o=>{const k=[s.id,o].sort().join();if(exDone.has(k))return;exDone.add(k);const a=BY[o],l=document.createElementNS(NS,'line');l.setAttribute('x1',a.px);l.setAttribute('y1',-a.py);l.setAttribute('x2',s.px);l.setAttribute('y2',-s.py);l.classList.add('ex');l.style.display='none';gE.append(l);edges.push({a:s.id,b:o,el:l,ex:true})}));
+const nodes={};
+D.forEach(s=>{const g=document.createElementNS(NS,'g');g.classList.add('node');g.setAttribute('transform',`translate(${s.px},${-s.py})`);const r=16+s.c*5;g.innerHTML=`<circle r="${r}" fill="${COL[s.g]}"></circle><text y="${r+24}" text-anchor="middle">${esc(s.n)}</text><title>${esc(s.n)}: ${esc(s.w)}</title>`;g.onclick=ev=>{ev.stopPropagation();selectSkill(s.id)};gN.append(g);nodes[s.id]=g});
+const ancestors=id=>{const o=new Set(),st=[id];while(st.length){const x=st.pop();BY[x].r.forEach(r=>{if(!o.has(r)){o.add(r);st.push(r)}})}return o};
+function selectSkill(id){const s=BY[id],anc=ancestors(id),deps=D.filter(x=>x.r.includes(id)).map(x=>x.id);
+Object.entries(nodes).forEach(([k,g])=>{g.classList.toggle('sel',k===id);g.classList.toggle('hl',anc.has(k)||deps.includes(k));g.classList.remove('dim')});
+edges.forEach(e=>{if(e.ex){e.el.style.display=(e.a===id||e.b===id)?'':'none'}else{e.el.classList.toggle('hl',(anc.has(e.a)||e.a===id)&&(anc.has(e.b)||e.b===id)&&e.b!==undefined&&(e.b===id||anc.has(e.b)))}});
+const cost=[...anc].reduce((t,k)=>t+BY[k].c,0)+s.c;
+document.getElementById('detail').innerHTML=`<h3><span class="dot" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${COL[s.g]}"></span> ${esc(s.n)}</h3>
+<div style="margin-bottom:6px"><span class="tag">${s.c} SP</span> <span class="tag">${esc(s.g)}</span> <span class="tag">Line: ${LINES[s.u]}</span></div>
+<p>${esc(s.w)}</p><p><b>Works with:</b> ${esc(s.k)}</p>
+${s.f?`<p><b>When fractured:</b> <span class="dim">${esc(s.f)}</span></p>`:''}
+<p><b>Needs:</b> ${s.r.length?s.r.map(r=>chip(r)).join(''):'<span class="dim">nothing</span>'}</p>
+${s.x_.length?`<p class="warn"><b>Can't take with:</b> ${s.x_.map(r=>chip(r)).join('')}</p>`:''}
+${deps.length?`<p><b>Leads to:</b> ${deps.map(r=>chip(r)).join('')}</p>`:''}
+<p class="dim">Total with all prerequisites: <b style="color:var(--acc)">${cost} SP</b></p>
+<button class="btn pri" id="dAdd">Add to my build</button>`;
+document.getElementById('dAdd').onclick=()=>{addSkill(id);goto('build')}}
+document.getElementById('detail').onclick=e=>{const c=e.target.closest('[data-id]');if(c)selectSkill(c.dataset.id)};
+function filterTree(){const q=tSearch.value.trim().toLowerCase(),ln=tLine.value,tm=tTeam.value;const any=q||ln||tm;
+D.forEach(s=>{const m=(!q||s.n.toLowerCase().includes(q)||s.w.toLowerCase().includes(q))&&(!ln||s.u===ln)&&(!tm||s.g===tm);nodes[s.id].classList.toggle('dim',!!any&&!m);nodes[s.id].classList.remove('hl','sel')});edges.forEach(e=>{e.el.classList.toggle('dim',!!any);e.el.classList.remove('hl');if(e.ex)e.el.style.display='none'})}
+const tSearch=document.getElementById('tSearch'),tLine=document.getElementById('tLine'),tTeam=document.getElementById('tTeam');
+Object.entries(LINES).forEach(([k,v])=>tLine.add(new Option(v,k)));TEAMS.forEach(t=>{tTeam.add(new Option(t,t));document.getElementById('aTeam').add(new Option(t,t))});
+tSearch.oninput=filterTree;tLine.onchange=filterTree;tTeam.onchange=filterTree;
+tSearch.onkeydown=e=>{if(e.key==='Enter'){const q=tSearch.value.trim().toLowerCase();const s=D.find(x=>x.n.toLowerCase().includes(q));if(s){selectSkill(s.id);vb.w=VB0.w/3;vb.h=VB0.h/3;fitTree(false);vb.x=s.px-vb.w/2;vb.y=-s.py-vb.h/2;setVB()}}};
+document.getElementById('tReset').onclick=()=>{tSearch.value='';tLine.value='';tTeam.value='';filterTree();fitTree(true)};
+document.getElementById('legend').innerHTML=TEAMS.map(t=>`<span class="chip" data-team="${t}"><span class="dot" style="background:${COL[t]}"></span>${t}</span>`).join('');
+document.getElementById('legend').onclick=e=>{const c=e.target.closest('[data-team]');if(c){tTeam.value=tTeam.value===c.dataset.team?'':c.dataset.team;filterTree()}};
+svg.onclick=()=>filterTree();
+/* pan & zoom */
+let drag=null;const pts=new Map();
+const toSvg=(cx,cy)=>{const r=svg.getBoundingClientRect();return{x:vb.x+(cx-r.left)/r.width*vb.w,y:vb.y+(cy-r.top)/r.height*vb.h}};
+svg.addEventListener('wheel',e=>{e.preventDefault();const p=toSvg(e.clientX,e.clientY),k=e.deltaY>0?1.15:1/1.15;zoomAt(p,k)},{passive:false});
+function zoomAt(p,k){const nw=vb.w*k;if(nw<300||nw>VB0.w*3)return;vb.x=p.x-(p.x-vb.x)*k;vb.y=p.y-(p.y-vb.y)*k;vb.w*=k;vb.h*=k;setVB()}
+svg.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});drag={x:e.clientX,y:e.clientY,moved:false};});
+svg.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const prev=pts.get(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const r=svg.getBoundingClientRect();
+if(pts.size===2){const [a,b]=[...pts.values()];const pa=[...pts.entries()].find(([k])=>k!==e.pointerId)[1];const d0=Math.hypot(prev.x-pa.x,prev.y-pa.y),d1=Math.hypot(a.x-b.x,a.y-b.y);if(d0>0)zoomAt(toSvg((a.x+b.x)/2,(a.y+b.y)/2),d0/d1);return}
+const dx=(e.clientX-prev.x)/r.width*vb.w,dy=(e.clientY-prev.y)/r.height*vb.h;if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>4){drag.moved=true;svg.setPointerCapture(e.pointerId)}if(drag.moved){vb.x-=dx;vb.y-=dy;setVB()}});
+const up=e=>{pts.delete(e.pointerId)};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+svg.addEventListener('click',e=>{if(drag&&drag.moved){e.stopPropagation();drag.moved=false}},true);
+setVB();
+
+/* synergy map */
+const TN={Panels:[110,90,'Panels & Lifetime'],Cash:[110,260,'Starter tree'],Science:[110,430,'Starter tree'],Bots:[520,90,'Manual Labour branch'],Buildings:[520,260,'Building basics'],'Servers & DCs':[520,430,'Servers & Data Centers'],Swarm:[860,260,'Swarm'],Terra:[860,90,'Terra line'],Fragments:[860,430,'Fragments'],Stellar:[300,172,'Stellar line'],Power:[300,350,'Power line'],Planets:[520,520,'Planets & Shoulders']};
+const TE=[['Bots','Panels','Workers build Panels'],['Panels','Cash','Panels earn Cash'],['Cash','Buildings','Cash buys buildings'],['Buildings','Bots','Buildings make Bots'],['Servers & DCs','Buildings','extra Servers & Data Centers'],['Planets','Servers & DCs','Planets make Data Centers'],['Swarm','Buildings','bigger buying bonus'],['Terra','Swarm','Planets = every building'],['Fragments','Swarm','bonus starts earlier'],['Stellar','Buildings','creates your best building'],['Power','Buildings','stronger buildings'],['Science','Planets','Scientists make Planets']];
+const TX=[['Cash','Science','Dominance: pick one'],];
+const TEAMOF={Panels:['Panels & Lifetime'],Cash:['Starter tree'],Science:['Starter tree'],Bots:['Manual Labour branch'],Buildings:['Building basics'],'Servers & DCs':['Servers & Data Centers'],Swarm:['Swarm'],Terra:['Terra line'],Fragments:['Fragments'],Stellar:['Stellar line'],Power:['Power line'],Planets:['Planets & Shoulders']};
+(()=>{const s=document.getElementById('synSvg');let h=`<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#ffb347"/></marker></defs>`;
+const edge=(a,b)=>{const[x1,y1]=TN[a],[x2,y2]=TN[b];const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;const pad=(u)=>Math.min(Math.abs(68/(u.x||1e-9)),Math.abs(26/(u.y||1e-9)));const p=pad({x:ux,y:uy});return[x1+ux*p,y1+uy*p,x2-ux*p,y2-uy*p]};
+const lbl=(x1,y1,x2,y2,l,c,alt)=>{const q=0.5,mx=x1+(x2-x1)*q,my=y1+(y2-y1)*q,vert=Math.abs(x2-x1)<Math.abs(y2-y1);return vert?`<text x="${mx+8}" y="${my+4}" style="font-size:11px;fill:${c}">${l}</text>`:`<text x="${mx}" y="${my+(alt?16:-7)}" text-anchor="middle" style="font-size:11px;fill:${c}">${l}</text>`};
+TE.forEach(([a,b,l])=>{const[x1,y1,x2,y2]=edge(a,b);h+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffb347" stroke-width="2" marker-end="url(#ar)"/>${lbl(x1,y1,x2,y2,l,'#9aa3bd')}`});
+TX.forEach(([a,b,l])=>{const[x1,y1,x2,y2]=edge(a,b);h+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ff5d6c" stroke-width="2" stroke-dasharray="7 5"/>${lbl(x1,y1,x2,y2,l,'#ff8a95',true)}`});
+Object.entries(TN).forEach(([n,[x,y,t]])=>{h+=`<g class="tbox" data-t="${n}"><rect x="${x-68}" y="${y-26}" width="136" height="52" rx="10" fill="#1a2133" stroke="${COL[t]}" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" style="font-weight:600">${n}</text></g>`});
+s.innerHTML=h;s.onclick=e=>{const g=e.target.closest('[data-t]');if(g){tTeam.value=TEAMOF[g.dataset.t][0];goto('treeS');filterTree()}}})();
+const TEAMTXT=[['Cash team','Reward bots on Workers. Worker Boost and Economic Revolution need a worker-heavy slider.',['workerEfficiencyTree','workerBoost','economicRevolution','economicDominance']],['Science team','The mirror of Cash: rewards bots on Science. Cold Fusion and Scientific Dominance cost Cash.',['doubleScienceTree','producedAsScienceTree','scientificRevolution','scientificDominance','coldFusion','powerUnderwhelming']],['Panel team','More Panels means more Cash. Longer Lifetime means more Panels running at once.',['workerEfficiencyTree','burnOut','fusionReactors','panelLifetime20Tree','artificiallyEnhancedPanels']],['Bot team','Worthy Sacrifice cuts Lifetime but One Minute Plan wants 60s+, so keep a Lifetime skill.',['manualLabour','burnOut','worthySacrifice','endOfTheLine','oneMinutePlan','dysonSubsidies','avocados']],['Building chain','Each building makes the one before it. Boost them together.',['assemblyLineTree','aiManagerTree','serverTree','dataCenterTree','planetsTree','parallelProcessing','pocketDimensions','assemblyMegaLines']],['Buying bonus','Owning lots of each building pays off. Terra makes Planets count as everything. Best team to fracture.',['superSwarm','megaSwarm','ultimateSwarm','avocados','productionScaling','terraIrradiant']],['Fragments','Each one gets stronger per other Fragment. Take all 7 or none.',['fragmentAssembly','monetaryPolicy','panelWarranty','productionScaling','progressiveAssembly','regulatedAcademia','terraformingProtocols']]];
+document.getElementById('teamCards').innerHTML=TEAMTXT.map(([t,d,ids])=>`<div class="card"><b>${t}</b><p class="dim" style="margin:4px 0 8px;font-size:14px">${d}</p>${ids.map(i=>chip(i)).join('')}</div>`).join('');
+document.getElementById('teamCards').onclick=e=>{const c=e.target.closest('[data-id]');if(c){goto('treeS');selectSkill(c.dataset.id)}};
+const pairs=[];D.forEach(s=>s.x_.forEach(o=>{if(s.id<o)pairs.push([s.id,o])}));
+document.getElementById('noMix').innerHTML=pairs.map(([a,b])=>`<div style="padding:3px 0">${chip(a)} <span class="warn">✕</span> ${chip(b)}</div>`).join('')+`<p class="dim" style="margin:8px 0 0;font-size:14px">Also: Purity skills reward <i>unspent</i> points, so they fight everything else. Supernova turns off your buying bonuses unless fractured. Fracturing removes clashes.</p>`;
+
+/* builder */
+let build=new Set(),autoReq=new Set(),curPreset='';
+const presetBtns=document.getElementById('presetBtns');
+presetBtns.innerHTML=Object.keys(PRESETS).map(p=>`<button class="btn" data-p="${p}">${PNAME[p]}</button>`).join('');
+presetBtns.onclick=e=>{if(e.target.dataset.p)loadPreset(e.target.dataset.p)};
+function loadPreset(p){build=new Set(PRESETS[p]);curPreset=p;renderBuild()}
+function addSkill(id){const add=x=>{if(!fractured.has(x))BY[x].r.forEach(add);build.add(x)};add(id);curPreset='';renderBuild()}
+function removeSkill(id){const rm=x=>{build.delete(x);D.forEach(s=>{if(build.has(s.id)&&s.r.includes(x)&&!fractured.has(s.id))rm(s.id)})};rm(id);curPreset='';renderBuild()}
+const picker=document.getElementById('picker');
+function renderPicker(){picker.innerHTML=TEAMS.map(t=>`<div style="margin-bottom:8px"><div class="dim" style="font-size:12px;text-transform:uppercase;letter-spacing:.5px">${t}</div>${D.filter(s=>s.g===t).map(s=>chip(s.id,(build.has(s.id)?'on':'')+(fractured.has(s.id)?' frac':''))).join('')}</div>`).join('')}
+picker.onclick=e=>{const c=e.target.closest('[data-id]');if(!c)return;const id=c.dataset.id;build.has(id)?removeSkill(id):addSkill(id)};
+function renderBuild(){renderPicker();const list=[...build];
+const sp=list.reduce((t,k)=>t+(fractured.has(k)?0:BY[k].c),0);document.getElementById('spTotal').textContent=sp;
+document.getElementById('bPresetInfo').textContent=curPreset?PINFO[curPreset]:(list.length?'Custom build':'');
+const w=[];list.forEach(k=>BY[k].x_.forEach(o=>{if(build.has(o)&&k<o&&!fractured.has(k)&&!fractured.has(o))w.push(`${BY[k].n} and ${BY[o].n} can't be taken together.`)}));
+list.forEach(k=>{if(!fractured.has(k))BY[k].r.forEach(r=>{if(!build.has(r)&&!fractured.has(r))w.push(`${BY[k].n} needs ${BY[r].n}.`)})});
+if(build.has('supernova')&&!fractured.has('supernova')&&['superSwarm','megaSwarm','ultimateSwarm','avocados','productionScaling'].some(x=>build.has(x)))w.push('Supernova turns off your buying bonuses (Swarm, Avocados) while assigned.');
+if(['purityOfMind','purityOfBody','purityOfSEssence'].some(x=>build.has(x))&&sp>8)w.push('Purity rewards unspent points, and this build spends a lot.');
+if(sp>10&&!list.some(x=>BY[x].u!=='base'))w.push(`${sp} SP is more than you have before first Infinity (max 10). Take the top of the list first.`);
+document.getElementById('bWarn').innerHTML=w.map(x=>`<div class="warn" style="font-size:14px">⚠ ${esc(x)}</div>`).join('');
+document.getElementById('bList').innerHTML=list.length?list.map(k=>chip(k,'on'+(fractured.has(k)?' frac':''))).join(''):'Nothing yet.';
+const ln=[...new Set(list.map(k=>BY[k].u).filter(u=>u!=='base'))];document.getElementById('bLines').innerHTML=ln.length?ln.map(l=>`<span class="tag">${LINES[l]}</span>`).join(' '):'<span class="ok">None: base tree only</span>';
+try{history.replaceState(null,'',list.length?'#b='+list.join(','):location.pathname)}catch(e){}}
+document.getElementById('bList').onclick=e=>{const c=e.target.closest('[data-id]');if(c)removeSkill(c.dataset.id)};
+document.getElementById('bClear').onclick=()=>{build.clear();curPreset='';renderBuild()};
+document.getElementById('bShare').onclick=()=>{const u=location.href;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>bMsg.textContent='Link copied!',()=>bMsg.textContent=u)};
+const bMsg=document.getElementById('bMsg');
+
+/* unlock table */
+document.getElementById('lineTbl').innerHTML='<tr><th>#</th><th>Line</th><th>IP cost</th><th>Skills</th><th>Why</th></tr>'+LINEINFO.map(([l,c,w],i)=>`<tr><td>${i+1}</td><td><b>${LINES[l]}</b></td><td>${c}</td><td>${D.filter(s=>s.u===l).map(s=>chip(s.id)).join('')}</td><td class="dim">${w}</td></tr>`).join('');
+document.getElementById('lineTbl').onclick=e=>{const c=e.target.closest('[data-id]');if(c){goto('treeS');selectSkill(c.dataset.id)}};
+
+/* fracture */
+document.getElementById('fracOrder').innerHTML=FRAC.map(([id,t],i)=>`<li style="margin-bottom:4px">${i<3?'<b>':''}${esc(BY[id].n)}${i<3?'</b>':''} <span class="dim">${esc(t)}</span></li>`).join('');
+const fPicker=document.getElementById('fPicker'),fSearch=document.getElementById('fSearch');
+function renderF(){const q=fSearch.value.toLowerCase();fPicker.innerHTML=D.filter(s=>!q||s.n.toLowerCase().includes(q)).map(s=>chip(s.id,fractured.has(s.id)?'frac':'')).join('')}
+fPicker.onclick=e=>{const c=e.target.closest('[data-id]');if(!c)return;const id=c.dataset.id;fractured.has(id)?fractured.delete(id):fractured.add(id);saveFrac();renderF();renderBuild()};fSearch.oninput=renderF;
+
+/* all skills */
+const aS=document.getElementById('aSearch'),aT=document.getElementById('aTeam'),aC=document.getElementById('aCost'),aN=document.getElementById('aNoDown');
+function renderAll(){const q=aS.value.toLowerCase();document.getElementById('allTbl').innerHTML='<tr><th>Skill</th><th>SP</th><th>What it does</th><th>Works with</th><th>Needs</th><th>Line</th></tr>'+D.filter(s=>(!q||(s.n+s.w+s.k).toLowerCase().includes(q))&&(!aT.value||s.g===aT.value)&&(!aC.value||s.c==aC.value)&&(!aN.checked||!DOWN.test(s.w))).sort((a,b)=>TEAMS.indexOf(a.g)-TEAMS.indexOf(b.g)).map(s=>`<tr><td>${chip(s.id)}</td><td>${s.c}</td><td>${esc(s.w)}${s.f?`<div class="dim" style="font-size:12px;margin-top:2px">Fractured: ${esc(s.f)}</div>`:''}</td><td class="dim">${esc(s.k)}</td><td>${s.r.map(r=>esc(BY[r].n)).join(', ')||'—'}</td><td><span class="tag">${LINES[s.u]}</span></td></tr>`).join('')}
+[aS,aT,aC,aN].forEach(el=>el.oninput=renderAll);renderAll();
+document.getElementById('allTbl').onclick=e=>{const c=e.target.closest('[data-id]');if(c){goto('treeS');selectSkill(c.dataset.id)}};
+
+/* init from share link */
+const m=location.hash.match(/^#b=(.+)/);if(m){build=new Set(m[1].split(',').filter(x=>BY[x]));renderBuild();goto('build')}else renderBuild();
+</script>
+</body>
+</html>
